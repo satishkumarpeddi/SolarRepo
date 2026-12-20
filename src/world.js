@@ -4,6 +4,7 @@ import { rng, fbm, sstep, clamp, lerp } from './util.js';
 import { tableTexture, groundTexture, roadTexture, windowTexture } from './textures.js';
 import { Path } from './fx.js';
 import * as M from './models.js';
+import { shapeTerrain, riverAt, buildJourney, CITY } from './journey.js';
 const { box, cyl } = M;
 export const SKY_VS = `varying vec3 vDir; void main(){ vDir=normalize(position); vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_Position.z=gl_Position.w; }`;
 export const SKY_FS = `uniform vec3 sunDir; uniform float uT; varying vec3 vDir;
@@ -35,9 +36,9 @@ export function buildWorld(m) {
   const root = new THREE.Group(), W = { root, update() { } };
   const R = rng(77), flat = v => v;
   /* terrain */
-  { const N = 180, g = new THREE.PlaneGeometry(9000, 9000, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z), ramp = sstep(1300, 4000, d); p.setY(i, ramp * ramp * 220 * fbm(x / 800 + 3, z / 800 + 7)); const v = .85 + .3 * fbm(x / 120, z / 120), gr = ramp * .5 + sstep(500, 1600, d) * .25 * fbm(x / 500 + 9, z / 500);
-      col[i * 3] = v * (1 - gr * .45); col[i * 3 + 1] = v * (1 + gr * .1); col[i * 3 + 2] = v * (1 - gr * .6); }
+  { const N = 360, g = new THREE.PlaneGeometry(9000, 9000, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z), ramp = sstep(1300, 4000, d); const sh = shapeTerrain(x, z, ramp * ramp * 220 * fbm(x / 800 + 3, z / 800 + 7)); p.setY(i, sh.y); const v = .85 + .3 * fbm(x / 120, z / 120), gr = ramp * .5 + sstep(500, 1600, d) * .25 * fbm(x / 500 + 9, z / 500);
+      col[i * 3] = v * (1 - gr * .45); col[i * 3 + 1] = v * (1 + gr * .1); col[i * 3 + 2] = v * (1 - gr * .6); if (sh.tint) { const a = sh.tint[3]; for (let q = 0; q < 3; q++) col[i * 3 + q] = lerp(col[i * 3 + q], sh.tint[q], a); } }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     const t = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: groundTexture(), vertexColors: true, roughness: 1, metalness: 0 })); t.receiveShadow = true; t.position.y = -.05; root.add(t); W.ground = t; }
   /* roads */
@@ -84,7 +85,7 @@ export function buildWorld(m) {
   W.fixedPos = fixedPos; W.trackPos = trackPos;
   /* trees / shrubs */
   { const n = 520, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.18, .3, 3, 6), m.wood, n), can = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x4f6a2e, roughness: .9 }), n); const c = new THREE.Color();
-    let k = 0; while (k < n) { const x = (R() - .5) * 2600, z = (R() - .5) * 2600; if (Math.abs(x) < 600 && z > -440 && z < 560) continue; if (Math.abs(x) < 120 && z < -230 && z > -1250) continue;
+    let k = 0; while (k < n) { const x = (R() - .5) * 2600, z = (R() - .5) * 2600; if (Math.abs(x) < 600 && z > -440 && z < 560) continue; if (riverAt(x, z).d < 70 || Math.hypot((x - CITY.x) / CITY.rx, (z - CITY.z) / CITY.rz) < 1.1) continue; if (Math.abs(x) < 120 && z < -230 && z > -1250) continue;
       const s = 1.6 + R() * 2.6; d.rotation.set(0, R() * 6, 0); d.position.set(x, 1.5 * s * .5, z); d.scale.setScalar(s * .5); d.updateMatrix(); trunk.setMatrixAt(k, d.matrix);
       d.position.set(x, 3.2 * s * .5 + 1, z); d.scale.set(s * 1.5, s * .95, s * 1.5); d.updateMatrix(); can.setMatrixAt(k, d.matrix); c.setHSL(.22 + R() * .08, .45, .2 + R() * .12); can.setColorAt(k, c); k++; }
     trunk.castShadow = can.castShadow = true; trunk.frustumCulled = can.frustumCulled = false; root.add(trunk, can); }
@@ -128,5 +129,6 @@ export function buildWorld(m) {
   /* moving trucks on the main road */
   W.trucks = []; for (let i = 0; i < 2; i++) { const t = new THREE.Group(); t.add(box(1.9, .9, 4.2, m.white, 0, .8, 0), box(1.8, .8, 1.8, m.white, 0, 1.6, .7), box(1.9, .4, 1.4, m.darkSteel, 0, 1.2, -1.4)); for (const x of [-.9, .9]) for (const z of [-1.4, 1.4]) t.add(cyl(.38, .38, .3, m.rubber, x, .38, z, 12).rotateZ(Math.PI / 2)); root.add(t); W.trucks.push(t); }
   W.updateTrucks = T => { W.trucks.forEach((t, i) => { const u = ((T * .018 * (i ? -1 : 1) + i * .5) % 1 + 1) % 1; t.position.set(i ? -2.2 : 2.2, 0, 215 - u * 470); t.rotation.y = i ? 0 : Math.PI; }); };
+  W.journey = buildJourney(root, m);
   return W;
 }
