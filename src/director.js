@@ -31,8 +31,8 @@ function shots() {
       k(A(6) - .2, [-228, 16, 190], [-165, 1, 70], 42), k(A(6) + 1.6, [-224, 3.8, 62], [-181, 1.1, 50.5], 38), k(A(7) + .2, [-224, 3.8, 62], [-181, 1.1, 50.5], 38),
       k(A(7) + 2, [-110, 55, 95], [20, 2, 100], 42), k(A(7) + 4.4, [6, 3.6, 125], [110, 1.8, 118], 40), k(E(7) + .4, [30, 3.4, 122], [135, 1.8, 118], 38),
       k(A(8) + 2.5, [44, 11, 150], [120, 1.5, 95], 42), k(E(8) + .3, [-10, 26, 200], [110, 1, 90], 44), k(A(9) + .3, [-45, 10, 115], [-23, 1.2, 52], 40), k(A(9) + 1.5, [-28, 4.2, 70], [-22.8, 1.3, 51], 36), k(T.c2 - .15, [-22.9, 2.35, 54.2], [-22.8, 1.35, 51.8], 34)]),
-    s('panel1', [k(T.c2, sp('panel', 0, 10, 11), sp('panel', 0, 0, -1), 40), k(A(10) + 1.8, sp('panel', -.5, 3.4, 5.2), sp('panel', -.6, 1.2, 2.4), 36), k(at(10, 'అనేక') + 3.2, sp('panel', 11, 5.2, 12), sp('panel', 0, 4, 0), 42),
-      k(at(10, 'Silicon') - .3, sp('panel', 10, 4.5, 11), sp('panel', 0, 4.2, 0), 42), k(T.cCell - .05, sp('panel', 3.2, 4.2, 6.2), sp('panel', 0, 3.2, 0), 38)]),
+    s('panel1', [k(T.c2, sp('panel', 0, 10, 11), sp('panel', 0, 0, -1), 40), k(A(10) + 1.8, sp('panel', -.5, 3.4, 5.2), sp('panel', -.6, 1.2, 2.4), 36), k(at(10, 'అనేక') + 3.2, sp('panel', 11, 8.2, 13), sp('panel', 0, 3.8, 0), 42),
+      k(at(10, 'Silicon') - .3, sp('panel', 10, 7.6, 12), sp('panel', 0, 3.8, 0), 42), k(T.cCell - .05, sp('panel', 3.2, 4.2, 6.2), sp('panel', 0, 3.2, 0), 38)]),
     s('cell', [k(T.cCell, sp('cell', 9, 4, 15.5), sp('cell', 0, .6, 0), 40), k(A(12), sp('cell', 6, 5.2, 16), sp('cell', 0, 1.6, 0), 40), k(A(13), sp('cell', 3.5, 2.2, 13.5), sp('cell', 0, .8, 1), 36),
       k(A(14), sp('cell', 0, -.6, 19.5), sp('cell', 0, -.9, 2), 44), k(A(15), sp('cell', -2.5, .6, 15), sp('cell', 0, .2, 1), 42), k(T.cPanel2 - .05, sp('cell', 4, 1.2, 14.5), sp('cell', 0, .4, 1), 42)]),
     s('panel2', [k(T.cPanel2, sp('panel', 11, 5, 12), sp('panel', 0, 1.5, 0), 40), k(A(17), sp('panel', 5, 7, 11), sp('panel', 0, .5, -1), 42), k(T.c3 - .05, sp('panel', 1, 11, 4), sp('panel', 0, 0, -2), 40)]),
@@ -101,7 +101,7 @@ export function createDirector({ scene, renderer, W, mats }) {
       const th = thetaAt(al); if (Math.abs(th - lastTh) > 2e-4) { lastTh = th; W.setTracker(th); W.setFar(th); }
       W.updateTrucks(t); W.cityMat.emissiveIntensity = 1.3 * sstep(A(32) + 3, A(32) + 6.5, t) * sstep(.9, 2.7, al);
       worldFx(t, al, sd);
-    } else { sun.visible = hemi.visible = false; scene.environment = stageEnv; scene.environmentIntensity = .75; STG_.update(t, seg.name, camera); }
+    } else { sun.visible = hemi.visible = false; scene.environment = stageEnv; scene.environmentIntensity = .42; STG_.update(t, seg.name, camera); }
     return { flash: D.rig.flash(t), fade: sstep(0, .55, t) * (1 - sstep(DURATION - .9, DURATION, t)), mode };
   };
   function worldFx(t, al, sdir) {
@@ -126,7 +126,7 @@ export function createDirector({ scene, renderer, W, mats }) {
     if (D.showTags) {
       let row = 0; const act = PILLS.filter(p => t >= p.t0 && t <= p.t1).slice(-3);
       for (const p of act) { const a = sstep(p.t0, p.t0 + .3, t) * (1 - sstep(p.t1 - .3, p.t1, t)); pill(c, s, p.text, W_ / 2, (p.big ? .13 : .085 + row * .052) * H_, p.st, a, p.big); row++; }
-      for (const l of LABS) if (l.m === D.mode && t >= l.t0 && t <= l.t1) { const a = sstep(l.t0, l.t0 + .35, t) * (1 - sstep(l.t1 - .35, l.t1, t)); l.fn(); v.copy(tmp).project(camera); if (v.z > 1 || v.z < -1) continue; const x = (v.x * .5 + .5) * W_, y = (-v.y * .5 + .5) * H_; if (x < -50 || x > W_ + 50 || y < -50 || y > H_ + 50) continue; leader(c, s, l.text, x, y, x + l.off[0] * s, y + l.off[1] * s * .55, a); }
+      for (const l of LABS) if (l.m === D.mode && t >= l.t0 && t <= l.t1) { const a = sstep(l.t0, l.t0 + .35, t) * (1 - sstep(l.t1 - .35, l.t1, t)); const lr = l.fn(); v.copy(lr && lr.isVector3 ? lr : tmp).project(camera); if (v.z > 1 || v.z < -1) continue; const x = (v.x * .5 + .5) * W_, y = (-v.y * .5 + .5) * H_; if (x < -50 || x > W_ + 50 || y < -50 || y > H_ + 50) continue; leader(c, s, l.text, x, y, x + l.off[0] * s, y + l.off[1] * s * .55, a); }
       for (const q of SCOPES) if (t >= q.t0 && t <= q.t1) scope(c, s, q.kind, t, { a: sstep(q.t0, q.t0 + .4, t) * (1 - sstep(q.t1 - .35, q.t1, t)), y: .21 * H_, ...q.fn(t) });
     }
     const ec = t - (A(37) - .35); if (ec > 0) endCard(c, s, ec, at(37, 'Like') - (A(37) - .35) - .15, at(37, 'Subscribe') - (A(37) - .35) - .35);
