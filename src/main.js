@@ -24,7 +24,7 @@ async function boot() {
   const audio = new Audio(); audio.src = voiceUrl; audio.preload = 'auto';
   const st = { t: 0, playing: false, wall: 0, base: 0, speed: 1, rendering: false, lastDraw: -1 };
   function renderAt(t) {
-    const s = H / 1920, r = dir.update(t, camera); post.fin.uniforms.flash.value = r.flash; post.fin.uniforms.fade.value = r.fade; post.fin.uniforms.time.value = t * 1.37;
+    const s = H / 1920, r = dir.update(t, camera); post.fin.uniforms.flash.value = r.flash; post.fin.uniforms.flashK.value = r.fk; post.fin.uniforms.flashCol.value.setRGB(...r.fc); post.fin.uniforms.fade.value = r.fade; post.fin.uniforms.time.value = t * 1.37;
     post.composer.render(); dir.drawOverlay(octx, t, camera, s); st.lastDraw = t; $('time').textContent = fmt(t) + ' / ' + fmt(DURATION); $('scrub').value = t / DURATION * 1000 | 0; hilite(t);
   }
   const fmt = t => (t / 60 | 0) + ':' + String(Math.floor(t % 60)).padStart(2, '0');

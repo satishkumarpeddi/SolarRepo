@@ -2,7 +2,7 @@ import * as THREE from 'three';
 /** Segments of camera keyframes. A segment = one continuous shot in one mode ('world' | 'stage'); segments are joined by a flash dissolve (no hard cut).
  *  key: {t, p:[x,y,z], l:[x,y,z], f:fov}. Positions use cubic Hermite (Catmull-Rom tangents), zero tangent at the ends of a segment (ease in/out). */
 export class CamRig {
-  constructor(segs) { this.segs = segs.slice().sort((a, b) => a.keys[0].t - b.keys[0].t); this.cuts = this.segs.slice(1).map(s => s.keys[0].t); this._p = new THREE.Vector3(); this._l = new THREE.Vector3(); }
+  constructor(segs) { this.segs = segs.slice().sort((a, b) => a.keys[0].t - b.keys[0].t); this.cuts = this.segs.slice(1).map(s => ({ t: s.keys[0].t, w: .16, col: [1, .93, .75], k: 2.4, ...(s.cut || {}) })); this._p = new THREE.Vector3(); this._l = new THREE.Vector3(); }
   seg(t) { let s = this.segs[0]; for (const g of this.segs) if (g.keys[0].t <= t) s = g; return s; }
   hermite(k, t, f) {
     const n = k.length; if (t <= k[0].t) return f(k[0]); if (t >= k[n - 1].t) return f(k[n - 1]);
@@ -22,6 +22,8 @@ export class CamRig {
     p[0] += Math.sin(t * .61) * d; p[1] += Math.sin(t * .83 + 1) * d * .7; p[2] += Math.sin(t * .47 + 2) * d;
     return { mode: s.mode, pos: this._p.set(...p), look: this._l.set(...l), fov: f };
   }
-  /** 0..1 flash amount: bright pulse centred on every cut */
-  flash(t) { let m = 0; for (const c of this.cuts) m = Math.max(m, Math.exp(-Math.pow((t - c) / .16, 2))); return m; }
+  /** 0..1 veil amount: pulse centred on every cut (width per cut: soft dips use a wide, dim veil instead of a white flash) */
+  flash(t) { return this.style(t).amt; }
+  /** {amt, col, k} of the strongest cut veil at t */
+  style(t) { let best = { amt: 0, col: [1, .93, .75], k: 2.4 }; for (const c of this.cuts) { const a = Math.exp(-Math.pow((t - c.t) / c.w, 2)); if (a > best.amt) best = { amt: a, col: c.col, k: c.k }; } return best; }
 }

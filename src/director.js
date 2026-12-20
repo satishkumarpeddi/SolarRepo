@@ -10,6 +10,8 @@ import { buildStage, STAGE_POS, STG } from './stage.js';
 import { pill, leader, scope, endCard } from './overlay.js';
 /* ---------- tunable constants ---------- */
 export const K = { ALPHA0: .95, ALPHA_DAY: 2.3, ALPHA_EVE: 2.86, TIMELAPSE_PAD: .5, FLASH_W: .16 };
+/* soft cloud-coloured dip (no white blow-out) for the home -> sky transition */
+const SOFT = { w: .55, col: [.78, .86, .96], k: 1.0 };
 const sp = (n, x, y, z) => [STAGE_POS.x + STG[n][0] + x, STAGE_POS.y + STG[n][1] + y, STAGE_POS.z + STG[n][2] + z];
 /* ---------- cuts (flash dissolves between worlds) ---------- */
 const T = {
@@ -27,10 +29,10 @@ function shots() {
     s('home', [k(0, sp('home', 0, 4.6, 16), sp('home', 0, 4.8, 0), 42), k(A(1) + 3.2, sp('home', .8, 4.7, 12.5), sp('home', .3, 4.8, 0), 40),
       k(A(2) + .2, sp('home', 4, 4.2, 15), sp('home', 5.5, 4, 0), 40), k(at(2, 'బొగ్గు') + .2, sp('home', 13, 3.6, 12), sp('home', 13, 1.5, 0), 40), k(at(2, 'నీరు') + .1, sp('home', 24, 3.4, 12), sp('home', 24, 1.4, 0), 40),
       k(at(2, 'సూర్యకాంతి') - .2, sp('home', 33.5, 4.2, 14), sp('home', 36, 4.6, 0), 40), k(E(2) + .4, sp('home', 36, 5, 17), sp('home', 36, 5.4, 0), 40), k(T.c1 - .05, sp('home', 36, 6, 24), sp('home', 36, 6.2, 0), 42)]),
-    w('plant1', [k(T.c1, [-980, 820, 1180], [0, 0, -100], 36), k(A(4) + .8, [-560, 320, 640], [-10, 0, -30], 40), k(A(5), [-380, 150, 430], [-40, 0, 70], 42), k(A(5) + 3, [-240, 46, 330], [-110, 0, 150], 44),
+    { cut: SOFT, ...w('plant1', [k(T.c1, [-980, 820, 1180], [0, 0, -100], 36), k(A(4) + .8, [-560, 320, 640], [-10, 0, -30], 40), k(A(5), [-380, 150, 430], [-40, 0, 70], 42), k(A(5) + 3, [-240, 46, 330], [-110, 0, 150], 44),
       k(A(6) - .2, [-228, 16, 190], [-165, 1, 70], 42), k(A(6) + 1.6, [-224, 3.8, 62], [-181, 1.1, 50.5], 38), k(A(7) + .2, [-224, 3.8, 62], [-181, 1.1, 50.5], 38),
       k(A(7) + 2, [-110, 55, 95], [20, 2, 100], 42), k(A(7) + 4.4, [6, 3.6, 125], [110, 1.8, 118], 40), k(E(7) + .4, [30, 3.4, 122], [135, 1.8, 118], 38),
-      k(A(8) + 2.5, [44, 11, 150], [120, 1.5, 95], 42), k(E(8) + .3, [-10, 26, 200], [110, 1, 90], 44), k(A(9) + .3, [-45, 10, 115], [-23, 1.2, 52], 40), k(A(9) + 1.5, [-28, 4.2, 70], [-22.8, 1.3, 51], 36), k(T.c2 - .15, [-22.9, 2.35, 54.2], [-22.8, 1.35, 51.8], 34)]),
+      k(A(8) + 2.5, [44, 11, 150], [120, 1.5, 95], 42), k(E(8) + .3, [-10, 26, 200], [110, 1, 90], 44), k(A(9) + .3, [-45, 10, 115], [-23, 1.2, 52], 40), k(A(9) + 1.5, [-28, 4.2, 70], [-22.8, 1.3, 51], 36), k(T.c2 - .15, [-22.9, 2.35, 54.2], [-22.8, 1.35, 51.8], 34)]) },
     s('panel1', [k(T.c2, sp('panel', 0, 10, 11), sp('panel', 0, 0, -1), 40), k(A(10) + 1.8, sp('panel', -.5, 3.4, 5.2), sp('panel', -.6, 1.2, 2.4), 36), k(at(10, 'అనేక') + 3.2, sp('panel', 11, 8.2, 13), sp('panel', 0, 3.8, 0), 42),
       k(at(10, 'Silicon') - .3, sp('panel', 10, 7.6, 12), sp('panel', 0, 3.8, 0), 42), k(T.cCell - .05, sp('panel', 3.2, 4.2, 6.2), sp('panel', 0, 3.2, 0), 38)]),
     s('cell', [k(T.cCell, sp('cell', 9, 4, 15.5), sp('cell', 0, .6, 0), 40), k(A(12), sp('cell', 6, 5.2, 16), sp('cell', 0, 1.6, 0), 40), k(A(13), sp('cell', 3.5, 2.2, 13.5), sp('cell', 0, .8, 1), 36),
@@ -102,7 +104,7 @@ export function createDirector({ scene, renderer, W, mats }) {
       W.updateTrucks(t); W.cityMat.emissiveIntensity = 1.3 * sstep(A(32) + 3, A(32) + 6.5, t) * sstep(.9, 2.7, al);
       worldFx(t, al, sd);
     } else { sun.visible = hemi.visible = false; scene.environment = stageEnv; scene.environmentIntensity = .42; STG_.update(t, seg.name, camera); }
-    return { flash: D.rig.flash(t), fade: sstep(0, .55, t) * (1 - sstep(DURATION - .9, DURATION, t)), mode };
+    const fs_ = D.rig.style(t); return { flash: fs_.amt, fc: fs_.col, fk: fs_.k, fade: sstep(0, .55, t) * (1 - sstep(DURATION - .9, DURATION, t)), mode };
   };
   function worldFx(t, al, sdir) {
     const dt = t;
