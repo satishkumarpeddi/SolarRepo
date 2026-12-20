@@ -1,6 +1,6 @@
 {
   "name": "solar-power-plant-explainer",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "Work in progress. See `documentation/TASK_PROGRESS.md`.",
   "scripts": {
     "build": "node scripts/build.mjs",
