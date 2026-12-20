@@ -1,0 +1,28 @@
+{
+  "name": "solar-power-plant-explainer",
+  "version": "0.2.0",
+  "description": "Work in progress. See `documentation/TASK_PROGRESS.md`.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test_world.mjs",
+    "align": "python3 scripts/align_voice.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/satishkumarpeddi/SolarRepo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/satishkumarpeddi/SolarRepo/issues"
+  },
+  "homepage": "https://github.com/satishkumarpeddi/SolarRepo#readme",
+  "dependencies": {
+    "@fontsource/noto-sans-telugu": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.169.0"
+  },
+  "private": true,
+  "type": "module"
+}

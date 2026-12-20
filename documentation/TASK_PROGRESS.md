@@ -1,2 +1,3 @@
 # Task progress
 - v0.1 M0/M1: repo scaffold, verbatim Telugu narration (37 lines), real voice file (220.46 s) converted to mp3, silence-gap alignment (`scripts/align_voice.py` -> `assets/audio/voice_alignment.json`), 20 reference images in `assets/refs/`.
+- v0.2 M2a: Three.js project foundations: timing table, procedural textures/materials, flow+particle helpers, component models (panel stack, PV cell slab, combiner box, inverter station, transformer, tower, breaker) and the world (sky shader, terrain, instanced fixed-tilt + tracker field, far field, roads, trees, village, substation yard, 6-tower HV line, grid substation, city). Node scene-build test passes (0.39 M tris, ~20k instances).
