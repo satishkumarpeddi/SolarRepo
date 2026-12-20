@@ -1,0 +1,22 @@
+<!doctype html><html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Power Plant – 3D Telugu Explainer</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05070b;color:#dfe7f3;font:13px system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#frame{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;background:#000;box-shadow:0 0 60px #000}
+#frame canvas{position:absolute;inset:0;width:100%;height:100%}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#0c1118;border-top:1px solid #1d2733}
+#bar button,#bar select,#bar label.btn{background:#16202c;color:#dfe7f3;border:1px solid #2a384a;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+#bar button:hover{background:#1f2d3e}#scrub{flex:1;min-width:160px;accent-color:#ffb020}
+#script{position:absolute;right:8px;top:8px;width:min(420px,60vw);max-height:80%;overflow:auto;background:#0b1118ee;border:1px solid #2a384a;border-radius:8px;padding:8px;display:none;font:15px/1.5 'NotoTe',system-ui}
+#script p{margin:2px 0;padding:3px 6px;border-radius:4px}#script p.on{background:#2b4a1f;color:#fff}
+#msg{position:absolute;left:0;right:0;top:46%;text-align:center;color:#9fb3c8;pointer-events:none}
+</style></head><body><div id="app"><div id="view"><div id="frame"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="msg">Loading…</div></div><div id="script"></div></div>
+<div id="bar"><button id="play">▶ Play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="time">0:00</span>
+<select id="speed"><option>0.5</option><option selected>1</option><option>2</option></select>
+<select id="quality"><option value="540">540p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">4K</option></select>
+<label><input type="checkbox" id="tags" checked> Labels</label><label><input type="checkbox" id="caps"> Captions</label>
+<button id="scriptBtn">Script</button><button id="dlScript">⬇ Script</button><button id="rec">⏺ Record</button><button id="png">PNG</button><button id="frames">PNG frames</button><button id="fs">⛶</button>
+<label class="btn">Voice… <input id="voiceFile" type="file" accept="audio/*" hidden></label></div></div>
+<script>/*__APP__*/</script></body></html>
